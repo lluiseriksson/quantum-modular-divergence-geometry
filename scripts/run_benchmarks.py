@@ -58,14 +58,13 @@ def main() -> None:
         ae_lin = (2.0 / q) * (T * T)  # Quadratic reverse Pinsker 2 T^2 / lambda_min(sigma)
         hb_T = -(T * math.log(T) + (1.0 - T) * math.log(1.0 - T)) if 0.0 < T < 1.0 else 0.0
         ae_log = T * math.log(1.0 / q) + hb_T  # Audenaert-Eisert (2005) logarithmic continuity ceiling
-        _, M_q = operator_ratio_bounds(rho, sig)
-        fo_log = (2.0 + math.log(M_q)) * H2  # Flammia-O'Donnell (2024, Thm. 2.32)
+        fo_log = (2.0 + math.log(kp)) * H2  # Flammia-O'Donnell (2024, Thm. 2.32): (2 + D_Ren^infty)*H^2 (here D_Ren^infty = ln kappa_+)
         ours_h2 = h_hellinger(kp) * H2
         ours_t = 2.0 * h_hellinger(kp) * T
         rev_rows.append({
             "q": q,
             "kappa_plus": kp,
-            "M": M_q,
+            "M": operator_ratio_bounds(rho, sig)[1],
             "D": D,
             "lower_H2": h_hellinger(km) * H2,
             "upper_H2": ours_h2,
@@ -203,7 +202,7 @@ def main() -> None:
     kps = [r["kappa_plus"] for r in rev_rows]
     ax1.loglog(kps, [r["ae_linear"] for r in rev_rows], "s--", color="#b91c1c", lw=1.6, ms=4.5, label=r"Quadratic $2T^2/\lambda_{\min}(\sigma)$")
     ax1.loglog(kps, [r["ae_log"] for r in rev_rows], "d-.", color="#9333ea", lw=1.4, ms=4.3, label=r"Fannes-Audenaert log $T\,\ln(1/\lambda_{\min})+h_2(T)$")
-    ax1.loglog(kps, [r["fo_log"] for r in rev_rows], "v:", color="#d97706", lw=1.5, ms=4.5, label=r"Flammia-O'Donnell $(2+\ln M)H^2$")
+    ax1.loglog(kps, [r["fo_log"] for r in rev_rows], "v:", color="#d97706", lw=1.5, ms=4.5, label=r"Flammia-O'Donnell $(2+D_{\mathrm{Ren}}^\infty)H^2$")
     ax1.loglog(kps, [r["upper_H2"] for r in rev_rows], "o-", color="#2563eb", lw=1.9, ms=5.0, label=r"Thm. 2.2(b) $\tilde{h}(\kappa_+) H^2(\rho,\sigma)$")
     ax1.loglog(kps, [r["D"] for r in rev_rows], "k:", lw=1.8, label=r"Exact $D(\rho\|\sigma)$")
     ax1.loglog(kps, [r["lower_H2"] for r in rev_rows], "^-", color="#059669", lw=1.5, ms=4.3, label=r"Thm. 2.2(b) lower $\tilde{h}(\kappa_-) H^2$")
