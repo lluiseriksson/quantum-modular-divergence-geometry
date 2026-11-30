@@ -55,19 +55,28 @@ def main() -> None:
         c2 = petz_chi2(rho, sig)
         H2 = quantum_hellinger_sq(rho, sig)
         T = trace_distance(rho, sig)
-        ae_lin = (2.0 / q) * (T * T)  # Audenaert-Eisert linear-in-1/lambda_min(sigma)
+        ae_lin = (2.0 / q) * (T * T)  # Quadratic reverse Pinsker 2 T^2 / lambda_min(sigma)
+        hb_T = -(T * math.log(T) + (1.0 - T) * math.log(1.0 - T)) if 0.0 < T < 1.0 else 0.0
+        ae_log = T * math.log(1.0 / q) + hb_T  # Audenaert-Eisert (2005) logarithmic continuity ceiling
+        _, M_q = operator_ratio_bounds(rho, sig)
+        fo_log = (2.0 + math.log(M_q)) * H2  # Flammia-O'Donnell (2024, Thm. 2.32)
         ours_h2 = h_hellinger(kp) * H2
         ours_t = 2.0 * h_hellinger(kp) * T
         rev_rows.append({
             "q": q,
             "kappa_plus": kp,
+            "M": M_q,
             "D": D,
             "lower_H2": h_hellinger(km) * H2,
             "upper_H2": ours_h2,
             "upper_2hT": ours_t,
+            "fo_log": fo_log,
+            "ae_log": ae_log,
             "ae_linear": ae_lin,
             "petz_chi2": c2,
             "upper_chi2_h": h_chi2(km) * c2,
+            "gain_vs_fo": fo_log / ours_h2,
+            "gain_vs_ae_log": ae_log / ours_h2,
             "gain_vs_ae": ae_lin / ours_h2,
         })
 
@@ -189,17 +198,19 @@ def main() -> None:
         "grid.alpha": 0.25,
     })
 
-    # Figure 1: (a) Reverse Quantum Pinsker vs Audenaert-Eisert; (b) Symmetry ratio g_0(kappa_+) vs naive kappa_+
+    # Figure 1: (a) Reverse Quantum Pinsker vs baselines; (b) Symmetry ratio g_0(kappa_+) vs naive kappa_+
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 3.8), dpi=300)
     kps = [r["kappa_plus"] for r in rev_rows]
-    ax1.loglog(kps, [r["ae_linear"] for r in rev_rows], "s--", color="#b91c1c", lw=1.7, ms=5, label=r"Audenaert-Eisert $2T^2/\lambda_{\min}(\sigma)$")
-    ax1.loglog(kps, [r["upper_H2"] for r in rev_rows], "o-", color="#2563eb", lw=1.9, ms=5.2, label=r"Thm. 2.1(b) $\tilde{h}(\kappa_+) H^2(\rho,\sigma)$")
+    ax1.loglog(kps, [r["ae_linear"] for r in rev_rows], "s--", color="#b91c1c", lw=1.6, ms=4.5, label=r"Quadratic $2T^2/\lambda_{\min}(\sigma)$")
+    ax1.loglog(kps, [r["ae_log"] for r in rev_rows], "d-.", color="#9333ea", lw=1.4, ms=4.3, label=r"Audenaert-Eisert log $T\ln(1/\lambda_{\min})+h_2(T)$")
+    ax1.loglog(kps, [r["fo_log"] for r in rev_rows], "v:", color="#d97706", lw=1.5, ms=4.5, label=r"Flammia-O'Donnell $(2+\ln M)H^2$")
+    ax1.loglog(kps, [r["upper_H2"] for r in rev_rows], "o-", color="#2563eb", lw=1.9, ms=5.0, label=r"Thm. 2.2(b) $\tilde{h}(\kappa_+) H^2(\rho,\sigma)$")
     ax1.loglog(kps, [r["D"] for r in rev_rows], "k:", lw=1.8, label=r"Exact $D(\rho\|\sigma)$")
-    ax1.loglog(kps, [r["lower_H2"] for r in rev_rows], "^-", color="#059669", lw=1.5, ms=4.5, label=r"Thm. 2.1(b) lower $\tilde{h}(\kappa_-) H^2$")
+    ax1.loglog(kps, [r["lower_H2"] for r in rev_rows], "^-", color="#059669", lw=1.5, ms=4.3, label=r"Thm. 2.2(b) lower $\tilde{h}(\kappa_-) H^2$")
     ax1.set_xlabel(r"Modular spectral upper ratio $\kappa_+ = \lambda_{\max}(\rho)/\lambda_{\min}(\sigma)$")
     ax1.set_ylabel(r"Relative entropy / enclosure (log)")
-    ax1.set_title(r"(a) Logarithmic Reverse Pinsker vs. Audenaert-Eisert")
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.92)
+    ax1.set_title(r"(a) Logarithmic Reverse Pinsker vs. Baselines")
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=6.7)
 
     skps = [r["kappa_plus"] for r in sym_rows]
     ax2.loglog(skps, [r["naive_kp"] for r in sym_rows], "s--", color="#b91c1c", lw=1.7, ms=5, label=r"Linear spectral ratio $\kappa_+$")
