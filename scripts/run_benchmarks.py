@@ -202,7 +202,7 @@ def main() -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 3.8), dpi=300)
     kps = [r["kappa_plus"] for r in rev_rows]
     ax1.loglog(kps, [r["ae_linear"] for r in rev_rows], "s--", color="#b91c1c", lw=1.6, ms=4.5, label=r"Quadratic $2T^2/\lambda_{\min}(\sigma)$")
-    ax1.loglog(kps, [r["ae_log"] for r in rev_rows], "d-.", color="#9333ea", lw=1.4, ms=4.3, label=r"Audenaert-Eisert log $T\ln(1/\lambda_{\min})+h_2(T)$")
+    ax1.loglog(kps, [r["ae_log"] for r in rev_rows], "d-.", color="#9333ea", lw=1.4, ms=4.3, label=r"Fannes-Audenaert log $T\,\ln(1/\lambda_{\min})+h_2(T)$")
     ax1.loglog(kps, [r["fo_log"] for r in rev_rows], "v:", color="#d97706", lw=1.5, ms=4.5, label=r"Flammia-O'Donnell $(2+\ln M)H^2$")
     ax1.loglog(kps, [r["upper_H2"] for r in rev_rows], "o-", color="#2563eb", lw=1.9, ms=5.0, label=r"Thm. 2.2(b) $\tilde{h}(\kappa_+) H^2(\rho,\sigma)$")
     ax1.loglog(kps, [r["D"] for r in rev_rows], "k:", lw=1.8, label=r"Exact $D(\rho\|\sigma)$")
